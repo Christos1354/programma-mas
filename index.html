@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Το Πρόγραμμά μας</title>
+<meta name="theme-color" content="#f06595">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Πρόγραμμά μας">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<style>
+  :root{
+    --soma:#e8590c; --kouzina:#2f9e44; --kipos:#66a80f; --mathisi:#1c7ed6;
+    --eggoni:#d6336c; --pnevma:#7048e8; --bg:#fff9ec; --text:#212529;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;font-size:23px;line-height:1.5}
+  header{background:linear-gradient(90deg,#ff922b,#f06595,#845ef7);color:#fff;padding:18px 28px;
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+  header h1{margin:0;font-size:40px}
+  #today-date{font-size:26px;font-weight:600}
+  main{max-width:1150px;margin:0 auto;padding:22px}
+  h2{font-size:34px;margin:10px 0 14px}
+  h3{font-size:27px;margin:18px 0 8px}
+  .card{background:#fff;border-radius:22px;padding:22px 26px;margin:16px 0;
+    box-shadow:0 3px 12px rgba(0,0,0,.08)}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:18px;margin:18px 0}
+  .tile{border:none;border-radius:24px;color:#fff;padding:26px 20px;font-size:30px;font-weight:700;
+    cursor:pointer;text-align:left;box-shadow:0 4px 12px rgba(0,0,0,.15);transition:transform .15s}
+  .tile:hover{transform:scale(1.03)}
+  .tile small{display:block;font-size:20px;font-weight:500;opacity:.95;margin-top:6px}
+  .t-soma{background:var(--soma)} .t-kouzina{background:var(--kouzina)} .t-kipos{background:var(--kipos)}
+  .t-mathisi{background:var(--mathisi)} .t-eggoni{background:var(--eggoni)} .t-pnevma{background:var(--pnevma)}
+  .home-btn{background:#343a40;color:#fff;border:none;border-radius:16px;font-size:24px;
+    padding:12px 22px;cursor:pointer;margin-bottom:8px}
+  .big-btn{border:none;border-radius:18px;color:#fff;font-size:27px;font-weight:700;
+    padding:16px 30px;cursor:pointer;margin:8px 8px 8px 0}
+  .section{display:none}
+  .section.active{display:block}
+  table{border-collapse:collapse;width:100%;font-size:22px}
+  th,td{padding:12px;border-bottom:2px solid #eee;text-align:left;vertical-align:top}
+  th{background:#f1f3f5}
+  tr.today td{background:#fff3bf;font-weight:600}
+  .check-table td.c{text-align:center;width:120px}
+  .check-table input{width:38px;height:38px;cursor:pointer;accent-color:#2f9e44}
+  .progress{height:30px;background:#e9ecef;border-radius:15px;overflow:hidden;margin:10px 0}
+  .progress div{height:100%;background:linear-gradient(90deg,#51cf66,#2f9e44);width:0;transition:width .4s}
+  .note{background:#fff3bf;border-left:8px solid #fab005;padding:14px 18px;border-radius:12px;margin:12px 0}
+  .safe{background:#ffe3e3;border-left:8px solid #fa5252;padding:14px 18px;border-radius:12px;margin:12px 0}
+  .pill{display:inline-block;background:#e7f5ff;border-radius:30px;padding:6px 16px;margin:5px;font-size:21px}
+  .thought{font-size:30px;font-style:italic;text-align:center;padding:12px}
+  .thought small{display:block;font-size:22px;font-style:normal;color:#666;margin-top:8px}
+  select,input[type=text],textarea{font-size:23px;padding:10px;border-radius:12px;border:2px solid #ced4da;width:100%}
+  textarea{min-height:80px}
+  .names input{width:auto;max-width:230px}
+  ul{margin:6px 0} li{margin:6px 0}
+  /* Οδηγός άσκησης */
+  #player{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:10}
+  #player .box{background:#fff;border-radius:28px;padding:34px;width:min(860px,94vw);text-align:center}
+  #p-emoji{font-size:110px}
+  #p-title{font-size:40px;font-weight:800;margin:6px 0}
+  #p-desc{font-size:27px;margin:8px 0 14px}
+  #p-count{font-size:110px;font-weight:800;color:var(--soma)}
+  #p-step{font-size:22px;color:#666}
+  /* Αναπνοή */
+  #breath-wrap{display:flex;flex-direction:column;align-items:center;padding:20px}
+  #breath-circle{width:150px;height:150px;border-radius:50%;background:radial-gradient(#b197fc,#7048e8);
+    display:flex;align-items:center;justify-content:center;color:#fff;font-size:30px;font-weight:700;
+    transition:transform 4s ease-in-out;margin:60px 0}
+  #activity-card{font-size:34px;font-weight:700;text-align:center;padding:30px;border-radius:24px;
+    background:#fff0f6;border:4px dashed var(--eggoni);min-height:140px}
+  #activity-card small{display:block;font-size:24px;font-weight:500;margin-top:10px}
+  footer{text-align:center;color:#777;font-size:19px;padding:20px}
+  /* Κινητό */
+  @media (max-width:700px){
+    body{font-size:20px}
+    header{padding:14px 16px;padding-top:max(14px,env(safe-area-inset-top))}
+    header h1{font-size:30px}
+    #today-date{font-size:20px}
+    main{padding:12px}
+    h2{font-size:27px} h3{font-size:23px}
+    .card{padding:16px;border-radius:18px}
+    .tiles{grid-template-columns:1fr 1fr;gap:12px}
+    .tile{font-size:22px;padding:18px 14px}
+    .tile small{font-size:16px}
+    table{font-size:18px} th,td{padding:8px}
+    .check-table td.c{width:64px}
+    .names input{max-width:130px}
+    .thought{font-size:23px}
+    .big-btn{font-size:22px;padding:14px 20px}
+    #player .box{padding:20px}
+    #p-emoji{font-size:80px} #p-title{font-size:30px} #p-desc{font-size:21px} #p-count{font-size:80px}
+    #activity-card{font-size:26px;padding:20px}
+    #breath-circle{width:120px;height:120px;font-size:24px}
+    .move-wide td:first-child{white-space:nowrap}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>🌞 Το Πρόγραμμά μας</h1>
+  <div id="today-date"></div>
+</header>
+
+<main>
+
+<!-- ================= ΑΡΧΙΚΗ ================= -->
+<section id="home" class="section active">
+  <div class="card">
+    <div id="greeting" style="font-size:30px;font-weight:700"></div>
+    <div class="thought" id="home-thought"></div>
+  </div>
+
+  <div class="tiles">
+    <button class="tile t-soma" onclick="go('soma')">🏃 Σώμα<small>Γυμναστική 10 λεπτών με οδηγό</small></button>
+    <button class="tile t-kouzina" onclick="go('kouzina')">🥗 Κουζίνα<small>Μενού εβδομάδας και συνταγές</small></button>
+    <button class="tile t-kipos" onclick="go('kipos')">🌱 Κήπος<small>Τι φυτεύουμε αυτόν τον μήνα</small></button>
+    <button class="tile t-mathisi" onclick="go('mathisi')">📚 Μάθηση<small>Ένα θέμα κάθε μέρα</small></button>
+    <button class="tile t-eggoni" onclick="go('eggoni')">👧 Εγγονούλα<small>Τι κάνουμε σήμερα;</small></button>
+    <button class="tile t-pnevma" onclick="go('pnevma')">🕊️ Πνεύμα<small>Αναπνοή και ευγνωμοσύνη</small></button>
+  </div>
+
+  <div class="card">
+    <h2>✅ Σήμερα</h2>
+    <div class="names">Ονόματα:
+      <input type="text" id="name1" onchange="saveNames()"> και
+      <input type="text" id="name2" onchange="saveNames()">
+    </div>
+    <div class="progress"><div id="prog-bar"></div></div>
+    <div id="prog-text" style="font-size:22px"></div>
+    <table class="check-table" id="check-table"></table>
+  </div>
+
+  <div class="card">
+    <h3>🍽️ Το φαγητό της ημέρας</h3>
+    <div id="home-menu"></div>
+    <h3>📚 Το θέμα μάθησης σήμερα</h3>
+    <div id="home-learn"></div>
+    <h3>💬 Ερώτηση για συζήτηση στο τραπέζι</h3>
+    <div id="home-question" style="font-size:26px"></div>
+  </div>
+</section>
+
+<!-- ================= ΣΩΜΑ ================= -->
+<section id="soma" class="section">
+  <button class="home-btn" onclick="go('home')">🏠 Αρχική</button>
+  <h2 style="color:var(--soma)">🏃 Σώμα — δυνατοί και σταθεροί</h2>
+  <div class="card">
+    <p>Η πρωινή γυμναστική κρατά περίπου <b>10 λεπτά</b>. Κάντε την μαζί, με μια σταθερή καρέκλα δίπλα σας.
+       Ο οδηγός σάς λέει τι να κάνετε και μετρά τον χρόνο με ήχο.</p>
+    <button class="big-btn" style="background:var(--soma)" onclick="startRoutine()">▶ Ξεκινάμε τη γυμναστική</button>
+    <div class="safe">⚠️ <b>Ασφάλεια:</b> Ξεκινήστε αργά και αυξήστε σιγά σιγά. Σταματήστε αμέσως αν νιώσετε πόνο στο στήθος,
+      ζάλη ή δύσπνοια. Αν έχετε καιρό να ασκηθείτε ή κάποιο θέμα υγείας, ρωτήστε πρώτα τον γιατρό σας.</div>
+    <h3>Οι ασκήσεις</h3>
+    <ol id="routine-list"></ol>
+  </div>
+  <div class="card">
+    <h3>📅 Η εβδομάδα της κίνησης</h3>
+    <p>Βασίζεται στις οδηγίες του Παγκόσμιου Οργανισμού Υγείας για ηλικίες 65+:
+      τουλάχιστον 150 λεπτά μέτρια άσκηση την εβδομάδα, ενδυνάμωση 2+ μέρες, ισορροπία 3+ μέρες.</p>
+    <table id="move-week"></table>
+  </div>
+</section>
+
+<!-- ================= ΚΟΥΖΙΝΑ ================= -->
+<section id="kouzina" class="section">
+  <button class="home-btn" onclick="go('home')">🏠 Αρχική</button>
+  <h2 style="color:var(--kouzina)">🥗 Κουζίνα — όπως στην Ικαρία και στην Οκινάουα</h2>
+  <div class="card">
+    <h3>Οι 6 κανόνες μας</h3>
+    <ul>
+      <li>🫘 <b>Όσπρια 3–4 φορές την εβδομάδα</b> — η βάση των πιο μακρόβιων λαών.</li>
+      <li>🥬 <b>Το μισό πιάτο λαχανικά</b> και χόρτα.</li>
+      <li>🫒 <b>Ελαιόλαδο</b> αντί για βούτυρο, και μια χούφτα ξηροί καρποί τη μέρα.</li>
+      <li>🐟 <b>Ψάρι 2 φορές</b> την εβδομάδα, κρέας λίγο και σπάνια.</li>
+      <li>🍵 <b>Βότανα</b> (φασκόμηλο, θυμάρι, μέντα) αντί για γλυκά ροφήματα.</li>
+      <li>🙏 <b>Τρώμε μέχρι να χορτάσουμε κατά 80%</b> — ο κανόνας «hara hachi bu» της Οκινάουα.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>📅 Μενού εβδομάδας</h3>
+    <table id="menu-week"></table>
+  </div>
+  <div class="card">
+    <h3>👩‍🍳 Συνταγές</h3>
+    <select id="recipe-select" onchange="showRecipe()"></select>
+    <div id="recipe-box" style="margin-top:14px"></div>
+  </div>
+  <div class="card">
+    <h3>🛒 Λίστα για τα ψώνια της εβδομάδας</h3>
+    <div id="shop-list"></div>
+    <button class="big-btn" style="background:#868e96;font-size:22px" onclick="clearShop()">Καθαρισμός λίστας</button>
+  </div>
+</section>
+
+<!-- ================= ΚΗΠΟΣ ================= -->
+<section id="kipos" class="section">
+  <button class="home-btn" onclick="go('home')">🏠 Αρχική</button>
+  <h2 style="color:var(--kipos)">🌱 Κήπος — ημερολόγιο για την Κύπρο</h2>
+  <div class="card">
+    <label>Μήνας: <select id="month-select" onchange="showGarden()"></select></label>
+    <div id="garden-box"></div>
+    <div class="note">📍 Οι εποχές αφορούν τις πεδινές περιοχές της Κύπρου. Στα ορεινά, 2–4 εβδομάδες αργότερα.</div>
+  </div>
+  <div class="card">
+    <h3>🌿 Όλο τον χρόνο σε γλάστρες</h3>
+    <p>Θυμάρι, ρίγανη, δεντρολίβανο, φασκόμηλο, μέντα, βασιλικός (το καλοκαίρι). Αντέχουν, μυρίζουν,
+       και γίνονται τα τσάγια του βουνού που πίνουν καθημερινά οι Ικαριώτες.</p>
+    <h3>👧 Με την εγγονούλα στον κήπο</h3>
+    <ul>
+      <li>Ένα μικρό ποτιστήρι μόνο για εκείνη — το πότισμα είναι η αγαπημένη δουλειά των μικρών.</li>
+      <li>Φασόλια σε διάφανο ποτήρι με βαμβάκι: σε λίγες μέρες βλέπει τη ρίζα και το φυλλαράκι.</li>
+      <li>Ψάχνουμε σαλιγκάρια, πεταλούδες, μέλισσες (από απόσταση) και λέμε τα ονόματά τους.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================= ΜΑΘΗΣΗ ================= -->
+<section id="mathisi" class="section">
+  <button class="home-btn" onclick="go('home')">🏠 Αρχική</button>
+  <h2 style="color:var(--mathisi)">📚 Μάθηση — «Γηράσκω αεί διδασκόμενος»</h2>
+  <div class="card">
+    <p>Ο Σόλων έλεγε ότι γερνά μαθαίνοντας πάντα κάτι καινούριο. Η έρευνα συμφωνεί: η καινούρια μάθηση,
+       ιδίως όταν είναι δύσκολη στην αρχή, κρατά το μυαλό ζωντανό. Λίγος χρόνος κάθε μέρα, 20–30 λεπτά.</p>
+    <table id="learn-week"></table>
+  </div>
+  <div class="card">
+    <h3>🎯 Ο προσωπικός στόχος του καθενός</h3>
+    <p>Γράψτε τι θέλει να μάθει ο καθένας φέτος (π.χ. Αγγλικά, ένα όργανο, ζωγραφική, ιστορία της Κύπρου).</p>
+    <div id="goal1-label" style="font-weight:700"></div>
+    <textarea id="goal1" oninput="saveGoal(1)"></textarea>
+    <div id="goal2-label" style="font-weight:700;margin-top:10px"></div>
+    <textarea id="goal2" oninput="saveGoal(2)"></textarea>
+  </div>
+  <div class="card">
+    <h3>💬 Ερωτήσεις για συζήτηση μεταξύ σας</h3>
+    <p>Μία κάθε μέρα. Η καλή κουβέντα είναι άσκηση για τον νου και για τη σχέση.</p>
+    <div id="q-today" style="font-size:27px;font-weight:600"></div>
+    <button class="big-btn" style="background:var(--mathisi);font-size:22px" onclick="nextQuestion()">Άλλη ερώτηση</button>
+  </div>
+</section>
+
+<!-- ================= ΕΓΓΟΝΟΥΛΑ ================= -->
+<section id="eggoni" class="section">
+  <button class="home-btn" onclick="go('home')">🏠 Αρχική</button>
+  <h2 style="color:var(--eggoni)">👧 Τα απογεύματα με την εγγονούλα</h2>
+  <div class="card">
+    <p>Για παιδάκι περίπου 2,5 ετών που αγαπά τα ζώα. Κάθε απόγευμα: <b>κάτι με κίνηση</b>, <b>κάτι με τα χέρια</b>,
+       <b>ένα τραγούδι ή μια ιστορία</b>. Έτσι κινείστε κι εσείς!</p>
+    <button class="big-btn" style="background:var(--eggoni)" onclick="randomActivity()">🎲 Τι κάνουμε σήμερα;</button>
+    <div id="activity-card">Πατήστε το κουμπί 😊</div>
+    <div class="safe">⚠️ Σε αυτή την ηλικία ό,τι χωράει στο στόμα είναι επικίνδυνο: όχι μικρά αντικείμενα, ολόκληρα
+      σταφύλια, ξηροί καρποί ή κουκούτσια. Πάντα με επίβλεψη κοντά στο νερό.</div>
+  </div>
+  <div class="card">
+    <h3>Όλες οι ιδέες</h3>
+    <div id="activity-all"></div>
+  </div>
+</section>
+
+<!-- ================= ΠΝΕΥΜΑ ================= -->
+<section id="pnevma" class="section">
+  <button class="home-btn" onclick="go('home')">🏠 Αρχική</button>
+  <h2 style="color:var(--pnevma)">🕊️ Πνεύμα — ησυχία και ευγνωμοσύνη</h2>
+  <div class="card">
+    <h3>🌬️ Ήρεμη αναπνοή (3 λεπτά)</h3>
+    <p>Εισπνοή από τη μύτη όσο μεγαλώνει ο κύκλος, αργή εκπνοή όσο μικραίνει. Η πιο αργή εκπνοή ηρεμεί τον οργανισμό.</p>
+    <div id="breath-wrap">
+      <div id="breath-circle">Έτοιμοι</div>
+      <button class="big-btn" style="background:var(--pnevma)" id="breath-btn" onclick="toggleBreath()">▶ Ξεκινάμε</button>
+    </div>
+  </div>
+  <div class="card">
+    <h3>🙏 Τρία πράγματα για τα οποία είμαστε ευγνώμονες σήμερα</h3>
+    <div id="grat1-label" style="font-weight:700"></div>
+    <textarea id="grat1" oninput="saveGrat()"></textarea>
+    <div id="grat2-label" style="font-weight:700;margin-top:10px"></div>
+    <textarea id="grat2" oninput="saveGrat()"></textarea>
+    <h3>📖 Οι προηγούμενες μέρες</h3>
+    <div id="grat-history"></div>
+  </div>
+  <div class="card">
+    <h3>✨ Σκέψη της ημέρας</h3>
+    <div class="thought" id="pn-thought"></div>
+  </div>
+</section>
+
+</main>
+
+<div id="player">
+  <div class="box">
+    <div id="p-step"></div>
+    <div id="p-emoji"></div>
+    <div id="p-title"></div>
+    <div id="p-desc"></div>
+    <div id="p-count"></div>
+    <button class="big-btn" style="background:#868e96" onclick="pauseRoutine()" id="p-pause">⏸ Παύση</button>
+    <button class="big-btn" style="background:var(--soma)" onclick="nextStep()">⏭ Επόμενο</button>
+    <button class="big-btn" style="background:#343a40" onclick="stopRoutine()">✖ Τέλος</button>
+  </div>
+</div>
+
+<footer>Το Πρόγραμμά μας · έκδοση 27-11-2026 · Christos S Magides</footer>
+
+<script>
+/* ---------- Αποθήκευση με ασφάλεια ---------- */
+function load(k, def){ try{ var v = localStorage.getItem('prog_'+k); return v===null?def:JSON.parse(v); }catch(e){ return def; } }
+function save(k, v){ try{ localStorage.setItem('prog_'+k, JSON.stringify(v)); }catch(e){} }
+
+var now = new Date();
+var dow = now.getDay(); // 0 = Κυριακή
+var DAYS = ['Κυριακή','Δευτέρα','Τρίτη','Τετάρτη','Πέμπτη','Παρασκευή','Σάββατο'];
+var MONTHS = ['Ιανουάριος','Φεβρουάριος','Μάρτιος','Απρίλιος','Μάιος','Ιούνιος','Ιούλιος','Αύγουστος','Σεπτέμβριος','Οκτώβριος','Νοέμβριος','Δεκέμβριος'];
+var MONTHS_GEN = ['Ιανουαρίου','Φεβρουαρίου','Μαρτίου','Απριλίου','Μαΐου','Ιουνίου','Ιουλίου','Αυγούστου','Σεπτεμβρίου','Οκτωβρίου','Νοεμβρίου','Δεκεμβρίου'];
+var todayKey = now.getFullYear()+'-'+(now.getMonth()+1)+'-'+now.getDate();
+var dayOfYear = Math.floor((now - new Date(now.getFullYear(),0,0))/86400000);
+var weekOrder = [1,2,3,4,5,6,0]; // Δευτέρα πρώτη
+
+document.getElementById('today-date').textContent = DAYS[dow]+', '+now.getDate()+' '+MONTHS_GEN[now.getMonth()]+' '+now.getFullYear();
+
+function go(id){
+  document.querySelectorAll('.section').forEach(function(s){ s.classList.remove('active'); });
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+/* ---------- Ονόματα ---------- */
+var names = load('names', ['Χρίστος','Ελένη']);
+function saveNames(){
+  names = [document.getElementById('name1').value || 'Χρίστος', document.getElementById('name2').value || 'Ελένη'];
+  save('names', names); renderChecks(); renderNameLabels(); renderHome();
+}
+function renderNameLabels(){
+  document.getElementById('goal1-label').textContent = '✏ '+names[0]+':';
+  document.getElementById('goal2-label').textContent = '✏ '+names[1]+':';
+  document.getElementById('grat1-label').textContent = '✏ '+names[0]+':';
+  document.getElementById('grat2-label').textContent = '✏ '+names[1]+':';
+}
+
+/* ---------- Σκέψεις ---------- */
+var THOUGHTS = [
+  ['Γηράσκω αεί πολλά διδασκόμενος.','Σόλων'],
+  ['Δεν μας ταράζουν τα πράγματα, αλλά οι γνώμες μας για τα πράγματα.','Επίκτητος, Εγχειρίδιο'],
+  ['Ο ανεξέταστος βίος δεν αξίζει να τον ζει κανείς.','Σωκράτης, Απολογία'],
+  ['Γνῶθι σαυτόν.','Δελφικό παράγγελμα'],
+  ['Μηδέν άγαν — τίποτα σε υπερβολή.','Δελφικό παράγγελμα'],
+  ['Τα πάντα ρει.','Ηράκλειτος (όπως τον μετέφεραν οι μεταγενέστεροι)'],
+  ['Ένα ταξίδι χιλίων μιλίων αρχίζει με ένα βήμα.','Λάο Τσε'],
+  ['Σκέψου κάθε πρωί: σήμερα ξύπνησα, είμαι ζωντανός, έχω μια πολύτιμη ζωή.','Παράδοση του Βουδισμού Ζεν'],
+  ['Παύσατε και γνώτε ότι εγώ ειμί ο Θεός.','Ψαλμός 45 (46), 11'],
+  ['Η ευτυχία της ζωής σου εξαρτάται από την ποιότητα των σκέψεών σου.','Μάρκος Αυρήλιος, Τα εις εαυτόν (ελεύθερη απόδοση)'],
+  ['Δεν είναι ότι έχουμε λίγο χρόνο, αλλά ότι χάνουμε πολύ.','Σενέκας, Περί της συντομίας του βίου'],
+  ['Ικιγκάι: ο λόγος για τον οποίο ξυπνάς το πρωί.','Ιαπωνική έννοια από την Οκινάουα'],
+  ['Μάθε τα παιδιά σου να αγαπούν, και θα έχεις κάνει το παν.','Λαϊκή σοφία'],
+  ['Όποιος έχει ένα «γιατί» για να ζει, αντέχει σχεδόν κάθε «πώς».','Νίτσε'],
+  ['Ο χρόνος που περνάς με αγάπη δεν χάνεται ποτέ.','Λαϊκή σοφία']
+];
+function thoughtHTML(i){ var t = THOUGHTS[i % THOUGHTS.length]; return '«'+t[0]+'»<small>— '+t[1]+'</small>'; }
+
+/* ---------- Λίστα «Σήμερα» ---------- */
+var CHECKS = [
+  ['🏃','Πρωινή γυμναστική 10 λεπτών'],
+  ['🚶','Περπάτημα 30 λεπτών'],
+  ['🥗','Υγιεινό γεύμα — φάγαμε ως το 80%'],
+  ['💧','6–8 ποτήρια νερό'],
+  ['📚','20–30 λεπτά μάθηση'],
+  ['🌱','10 λεπτά στον κήπο ή στις γλάστρες'],
+  ['👧','Χαρούμενη ώρα με την εγγονούλα'],
+  ['📞','Μιλήσαμε με έναν φίλο ή συγγενή'],
+  ['🌬️','Ήρεμη αναπνοή ή προσευχή'],
+  ['🙏','Γράψαμε τρία «ευχαριστώ»'],
+  ['😴','Ύπνος νωρίς, χωρίς οθόνες πριν τον ύπνο']
+];
+function renderChecks(){
+  var data = load('checks_'+todayKey, {});
+  var h = '<tr><th>Σήμερα</th><th style="text-align:center">'+names[0]+'</th><th style="text-align:center">'+names[1]+'</th></tr>';
+  CHECKS.forEach(function(c,i){
+    h += '<tr><td>'+c[0]+' '+c[1]+'</td>';
+    [0,1].forEach(function(p){
+      var k = i+'_'+p;
+      h += '<td class="c"><input type="checkbox" '+(data[k]?'checked':'')+' onchange="tick(\''+k+'\',this.checked)"></td>';
+    });
+    h += '</tr>';
+  });
+  document.getElementById('check-table').innerHTML = h;
+  var done = Object.keys(data).filter(function(k){ return data[k]; }).length;
+  var total = CHECKS.length*2;
+  document.getElementById('prog-bar').style.width = Math.round(done/total*100)+'%';
+  document.getElementById('prog-text').textContent = 'Μαζί κάνατε '+done+' από '+total+(done===total?' — μπράβο σας! 🎉':'');
+}
+function tick(k,v){ var d = load('checks_'+todayKey,{}); d[k]=v; save('checks_'+todayKey,d); renderChecks(); }
+
+/* ---------- Σώμα ---------- */
+var ROUTINE = [
+  ['🚶','Βάδισμα επί τόπου','Ανεβάστε τα γόνατα όσο άνετα μπορείτε, κουνώντας τα χέρια.',90],
+  ['🔄','Κύκλοι με τους ώμους','Κάντε αργούς κύκλους προς τα πίσω και μετά προς τα εμπρός.',40],
+  ['🪑','Σηκώνομαι από την καρέκλα','Καθιστοί, χέρια σταυρωμένα. Σηκωθείτε αργά και καθίστε αργά. Περίπου 10 φορές.',60],
+  ['🧱','Κάμψεις στον τοίχο','Παλάμες στον τοίχο στο ύψος των ώμων. Λυγίστε τους αγκώνες, πλησιάστε τον τοίχο, σπρώξτε πίσω. 10 φορές.',60],
+  ['🦶','Στις μύτες','Κρατηθείτε από την πλάτη της καρέκλας. Ανεβείτε στις μύτες και κατεβείτε αργά. 10 φορές.',50],
+  ['🦩','Στο ένα πόδι — δεξί','Κρατηθείτε ελαφριά από την καρέκλα. Σηκώστε το αριστερό πόδι και σταθείτε στο δεξί.',25],
+  ['🦩','Στο ένα πόδι — αριστερό','Τώρα σηκώστε το δεξί πόδι και σταθείτε στο αριστερό.',25],
+  ['👣','Φτέρνα με δάχτυλα','Δίπλα στον τοίχο: η φτέρνα του ενός ποδιού ακουμπά τα δάχτυλα του άλλου. 10 βήματα μπρος.',50],
+  ['🦵','Σηκώνω το γόνατο','Όρθιοι, κρατηθείτε από την καρέκλα. Σηκώστε εναλλάξ τα γόνατα αργά. 10 φορές το καθένα.',60],
+  ['🧘','Διάταση γάμπας','Χέρια στον τοίχο, το ένα πόδι πίσω με τη φτέρνα κάτω. 20 δευτερόλεπτα το κάθε πόδι.',45],
+  ['🙆','Τέντωμα ψηλά','Σηκώστε τα χέρια ψηλά, τεντωθείτε σαν δέντρο, και κατεβάστε τα αργά.',30],
+  ['🌬️','Βαθιές αναπνοές','Εισπνοή από τη μύτη, αργή εκπνοή από το στόμα. Χαμογελάστε — τελειώσατε!',45]
+];
+var MOVE = {
+  1:['Πρωινή γυμναστική','Περπάτημα 30 λεπτά'],
+  2:['Πρωινή γυμναστική','Περπάτημα 40 λεπτά σε πάρκο ή δίπλα στη θάλασσα'],
+  3:['Πρωινή γυμναστική','Περπάτημα 30 λεπτά'],
+  4:['Πρωινή γυμναστική','Τάι τσι ή γιόγκα με βίντεο (20 λεπτά)'],
+  5:['Πρωινή γυμναστική','Περπάτημα 30 λεπτά'],
+  6:['Πρωινή γυμναστική','Κήπος, χορός ή κολύμπι'],
+  0:['Ήπια διατάσεις','Εκδρομή στη φύση, ίσως με την εγγονούλα']
+};
+function renderSoma(){
+  document.getElementById('routine-list').innerHTML = ROUTINE.map(function(r){
+    return '<li>'+r[0]+' <b>'+r[1]+'</b> — '+r[2]+'</li>'; }).join('');
+  var h = '<tr><th>Ημέρα</th><th>Πρωί</th><th>Απόγευμα / βράδυ</th></tr>';
+  weekOrder.forEach(function(d){
+    h += '<tr class="'+(d===dow?'today':'')+'"><td>'+DAYS[d]+'</td><td>'+MOVE[d][0]+'</td><td>'+MOVE[d][1]+'</td></tr>';
+  });
+  document.getElementById('move-week').innerHTML = h;
+}
+var step=0, left=0, timer=null, paused=false, actx=null;
+function beep(f){
+  try{
+    if(!actx) actx = new (window.AudioContext||window.webkitAudioContext)();
+    var o = actx.createOscillator(), g = actx.createGain();
+    o.frequency.value = f||660; o.connect(g); g.connect(actx.destination);
+    g.gain.setValueAtTime(0.25, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime+0.5);
+    o.start(); o.stop(actx.currentTime+0.5);
+  }catch(e){}
+}
+function showStep(){
+  var r = ROUTINE[step];
+  document.getElementById('p-step').textContent = 'Άσκηση '+(step+1)+' από '+ROUTINE.length;
+  document.getElementById('p-emoji').textContent = r[0];
+  document.getElementById('p-title').textContent = r[1];
+  document.getElementById('p-desc').textContent = r[2];
+  left = r[3];
+  document.getElementById('p-count').textContent = left;
+  beep(660);
+}
+function startRoutine(){
+  step=0; paused=false;
+  document.getElementById('p-pause').textContent='⏸ Παύση';
+  document.getElementById('player').style.display='flex';
+  showStep();
+  clearInterval(timer);
+  timer = setInterval(function(){
+    if(paused) return;
+    left--;
+    document.getElementById('p-count').textContent = left;
+    if(left<=3 && left>0) beep(440);
+    if(left<=0) nextStep();
+  },1000);
+}
+function nextStep(){
+  step++;
+  if(step>=ROUTINE.length){
+    clearInterval(timer); beep(880);
+    document.getElementById('p-emoji').textContent='🎉';
+    document.getElementById('p-title').textContent='Μπράβο σας!';
+    document.getElementById('p-desc').textContent='Η πρωινή γυμναστική τελείωσε. Πιείτε ένα ποτήρι νερό.';
+    document.getElementById('p-count').textContent='';
+    document.getElementById('p-step').textContent='';
+    var d = load('checks_'+todayKey,{}); d['0_0']=true; d['0_1']=true; save('checks_'+todayKey,d); renderChecks();
+    return;
+  }
+  showStep();
+}
+function pauseRoutine(){ paused=!paused; document.getElementById('p-pause').textContent = paused?'▶ Συνέχεια':'⏸ Παύση'; }
+function stopRoutine(){ clearInterval(timer); document.getElementById('player').style.display='none'; }
+
+/* ---------- Κουζίνα ---------- */
+var MENU = {
+  1:['Φακές με λίγο ξίδι, ελιές και σαλάτα','Γιαούρτι με καρύδια και λίγο μέλι'],
+  2:['Ψάρι στο φούρνο με πατάτες και χόρτα','Σούπα λαχανικών'],
+  3:['Λουβί με λάχανα (κυπριακό)','Χαλλούμι στη σχάρα, ντομάτα, αγγούρι'],
+  4:['Μπριάμ με φέτα και ψωμί ολικής','Ταχινόσουπα ή φακόσουπα από την προηγούμενη μέρα'],
+  5:['Σαρδέλες ή γαύρος στο φούρνο με χόρτα','Ομελέτα με λαχανικά'],
+  6:['Ρεβιθάδα του φούρνου','Σαλάτα με ρόκα, ντομάτα, ελιές και ταχίνι'],
+  0:['Κοτόπουλο λεμονάτο με λαχανικά (το κρέας της εβδομάδας)','Φρούτα και χούφτα αμύγδαλα']
+};
+var RECIPES = {
+  'Φακές σούπα':{ing:['250 γρ. φακές','1 κρεμμύδι, 2 σκελίδες σκόρδο','1 καρότο','1 ντομάτα τριμμένη','2 φύλλα δάφνης','4 κουτ. σούπας ελαιόλαδο','αλάτι, πιπέρι, λίγο ξίδι στο τέλος'],
+    steps:['Πλύντε τις φακές. Βράστε τες 3 λεπτά, πετάξτε το νερό.','Βάλτε τις ξανά με 1,5 λίτρο νερό, κρεμμύδι, σκόρδο, καρότο, δάφνη.','Μετά από 20 λεπτά ρίξτε τη ντομάτα. Βράστε ακόμα 15–20 λεπτά μέχρι να μαλακώσουν.','Στο τέλος ρίξτε ωμό το ελαιόλαδο, αλάτι, πιπέρι. Λίγο ξίδι στο πιάτο.']},
+  'Λουβί με λάχανα':{ing:['300 γρ. λουβί (μαυρομάτικα)','1 ματσάκι σέσκουλα ή χόρτα','1 κολοκυθάκι (προαιρετικά)','λεμόνι, ελαιόλαδο, αλάτι'],
+    steps:['Βράστε το λουβί 5 λεπτά, πετάξτε το νερό.','Βάλτε το ξανά σε καθαρό νερό και βράστε περίπου 20 λεπτά.','Ρίξτε τα πλυμένα σέσκουλα (και το κολοκυθάκι) και βράστε 10 λεπτά ακόμα.','Σουρώστε, περιχύστε με ελαιόλαδο και λεμόνι. Συνοδεύστε με ελιές και ψωμί ολικής.']},
+  'Μπριάμ':{ing:['2 πατάτες','2 κολοκυθάκια','1 μελιτζάνη','1 πιπεριά','1 κρεμμύδι','2 ντομάτες τριμμένες','μισό φλιτζάνι ελαιόλαδο','μαϊντανός, ρίγανη, αλάτι'],
+    steps:['Κόψτε όλα τα λαχανικά σε κομμάτια μπουκιάς.','Ανακατέψτε τα σε ταψί με ντομάτα, λάδι, μυρωδικά και αλάτι.','Προσθέστε μισό ποτήρι νερό.','Ψήστε στους 190°C περίπου 1 ώρα, ανακατεύοντας μία φορά.']},
+  'Ψάρι στο φούρνο':{ing:['4 φιλέτα ή 2 μεσαία ψάρια','2 πατάτες σε φέτες','1 λεμόνι','2 σκελίδες σκόρδο','ελαιόλαδο, ρίγανη, αλάτι'],
+    steps:['Στρώστε τις πατάτες στο ταψί με λάδι και αλάτι. Ψήστε 20 λεπτά στους 200°C.','Βάλτε από πάνω το ψάρι με σκόρδο, λεμόνι, ρίγανη, λάδι.','Ψήστε ακόμα 15–20 λεπτά, μέχρι το ψάρι να ξεκολλά εύκολα.','Σερβίρετε με βραστά χόρτα και λεμόνι.']},
+  'Ρεβιθάδα':{ing:['300 γρ. ρεβίθια μουλιασμένα από το βράδυ','2 κρεμμύδια','μισό φλιτζάνι ελαιόλαδο','1 λεμόνι','δεντρολίβανο, αλάτι, πιπέρι'],
+    steps:['Βράστε τα ρεβίθια 10 λεπτά, ξαφρίστε και σουρώστε.','Βάλτε τα σε πήλινο ή κατσαρόλα με κρεμμύδια, λάδι, δεντρολίβανο και νερό να τα σκεπάζει.','Ψήστε σκεπασμένα στους 180°C για 2–3 ώρες (ή σιγοβράστε), μέχρι να λιώνουν.','Στο τέλος λεμόνι, αλάτι, πιπέρι.']},
+  'Τσάι του βουνού (όπως στην Ικαρία)':{ing:['1 κλαδάκι φασκόμηλο ή θυμάρι ή μέντα','1 φλιτζάνι νερό','λίγο μέλι (προαιρετικά)'],
+    steps:['Βράστε το νερό.','Ρίξτε το βότανο, σκεπάστε και αφήστε 5 λεπτά.','Σουρώστε. Πίνεται ζεστό το απόγευμα.']}
+};
+var SHOP = ['Φακές','Λουβί','Ρεβίθια','Ελαιόλαδο','Ντομάτες','Κολοκυθάκια','Μελιτζάνες','Πιπεριές','Κρεμμύδια','Σκόρδο','Χόρτα / σέσκουλα','Ρόκα, μαρούλι','Πατάτες','Λεμόνια','Φρούτα εποχής','Ψάρι (2 φορές)','Κοτόπουλο (1 φορά)','Γιαούρτι','Χαλλούμι','Φέτα','Αυγά','Καρύδια, αμύγδαλα','Ψωμί ολικής άλεσης','Μέλι','Ταχίνι'];
+function renderKouzina(){
+  var h = '<tr><th>Ημέρα</th><th>Μεσημέρι (το κύριο γεύμα)</th><th>Βράδυ (ελαφρύ)</th></tr>';
+  weekOrder.forEach(function(d){
+    h += '<tr class="'+(d===dow?'today':'')+'"><td>'+DAYS[d]+'</td><td>'+MENU[d][0]+'</td><td>'+MENU[d][1]+'</td></tr>';
+  });
+  document.getElementById('menu-week').innerHTML = h +
+    '<tr><td>Πρωινό</td><td colspan="2">Βρώμη ή ψωμί ολικής με ελαιόλαδο και ντομάτα, ή γιαούρτι με φρούτα, ή αυγό.</td></tr>';
+  var sel = document.getElementById('recipe-select');
+  sel.innerHTML = Object.keys(RECIPES).map(function(k){ return '<option>'+k+'</option>'; }).join('');
+  showRecipe(); renderShop();
+}
+function showRecipe(){
+  var k = document.getElementById('recipe-select').value, r = RECIPES[k];
+  document.getElementById('recipe-box').innerHTML =
+    '<h3>'+k+'</h3><b>Υλικά (για 4 μερίδες):</b><ul>'+r.ing.map(function(i){return '<li>'+i+'</li>';}).join('')+
+    '</ul><b>Εκτέλεση:</b><ol>'+r.steps.map(function(s){return '<li>'+s+'</li>';}).join('')+'</ol>';
+}
+function renderShop(){
+  var got = load('shop', {});
+  document.getElementById('shop-list').innerHTML = SHOP.map(function(s,i){
+    return '<label class="pill" style="cursor:pointer;'+(got[i]?'text-decoration:line-through;opacity:.5':'')+'">'+
+      '<input type="checkbox" style="width:26px;height:26px;vertical-align:middle" '+(got[i]?'checked':'')+
+      ' onchange="shopTick('+i+',this.checked)"> '+s+'</label>';
+  }).join('');
+}
+function shopTick(i,v){ var g = load('shop',{}); g[i]=v; save('shop',g); renderShop(); }
+function clearShop(){ save('shop',{}); renderShop(); }
+
+/* ---------- Κήπος ---------- */
+var GARDEN = [
+  {sow:'Κουκιά, αρακάς, μαρούλι, σπανάκι, ραπανάκια, κρεμμυδάκια', work:'Κλάδεμα φυλλοβόλων δέντρων (αμυγδαλιά, ροδιά). Κοπριά στα παρτέρια. Μάζεμα εσπεριδοειδών.'},
+  {sow:'Πατάτες, καρότα, παντζάρια, μαρούλι. Σπορεία ντομάτας και πιπεριάς σε προστατευμένο ζεστό μέρος', work:'Τέλος κλαδέματος. Φύτευση γυμνόριζων δέντρων. Ετοιμάζουμε το χώμα για την άνοιξη.'},
+  {sow:'Φασόλια, κολοκυθάκια, αγγούρια, βασιλικός. Προς το τέλος του μήνα, πρώτα φυτά ντομάτας', work:'Σκάλισμα και ξεβοτάνισμα. Ξεκινά το πότισμα αν δεν βρέχει.'},
+  {sow:'Ντομάτες, πιπεριές, μελιτζάνες, κολοκυθάκια, αγγούρια, φασόλια, καρπούζι, πεπόνι', work:'Βάζουμε πασσάλους στις ντομάτες. Πρώτο λίπασμα. Συγκομιδή κουκιών και αρακά.'},
+  {sow:'Μπάμιες, λουβί, κολοκύθες, βασιλικός', work:'Άχυρο ή ξερά φύλλα γύρω από τα φυτά για να κρατούν την υγρασία. Πότισμα πρωί ή βράδυ.'},
+  {sow:'Λίγες σπορές: λουβί, φασόλια', work:'Συγκομιδή! Πότισμα νωρίς το πρωί. Σκίαση στα ευαίσθητα φυτά.'},
+  {sow:'Σπορεία για τον χειμώνα σε σκιά: κουνουπίδι, μπρόκολο, λάχανο', work:'Συγκομιδή καθημερινά. Πολύ νερό, πάντα πρωί ή βράδυ, όχι μεσημέρι.'},
+  {sow:'Σπορεία κουνουπιδιού, μπρόκολου, λάχανου', work:'Συγκομιδή. Μαζεύουμε σπόρους από τις καλύτερες ντομάτες για του χρόνου.'},
+  {sow:'Μεταφύτευση κουνουπιδιού, μπρόκολου, λάχανου. Σπορά μαρουλιού, σπανακιού, ρόκας, κόλιαντρου, μαϊντανού', work:'Καθαρίζουμε τα καλοκαιρινά φυτά. Κομπόστ από τα υπολείμματα. Ρόδια ωριμάζουν.'},
+  {sow:'Σκόρδα, κρεμμύδια, κουκιά, αρακάς, καρότα, ραπανάκια, μαρούλι, σπανάκι', work:'Αρχίζει η συλλογή ελιών. Πρώτες βροχές — λιγότερο πότισμα.'},
+  {sow:'Σκόρδα, κρεμμύδια, κουκιά, αρακάς, μαρούλι, σπανάκι, παντζάρια', work:'Συλλογή ελιών. Φύτευση δέντρων και θαμνωδών βοτάνων. Κοπριά στα άδεια παρτέρια.'},
+  {sow:'Κουκιά, αρακάς, μαρούλι, κρεμμυδάκια', work:'Φύτευση γυμνόριζων δέντρων. Τέλος συλλογής ελιών. Πορτοκάλια και μανταρίνια ωριμάζουν.'}
+];
+function renderKipos(){
+  var sel = document.getElementById('month-select');
+  sel.innerHTML = MONTHS.map(function(m,i){ return '<option value="'+i+'" '+(i===now.getMonth()?'selected':'')+'>'+m+'</option>'; }).join('');
+  showGarden();
+}
+function showGarden(){
+  var m = +document.getElementById('month-select').value, g = GARDEN[m];
+  document.getElementById('garden-box').innerHTML =
+    '<h3>🌰 Τι σπέρνουμε / φυτεύουμε</h3><p style="font-size:25px">'+g.sow+'</p>'+
+    '<h3>🧤 Δουλειές του μήνα</h3><p style="font-size:25px">'+g.work+'</p>';
+}
+
+/* ---------- Μάθηση ---------- */
+var LEARN = {
+  1:['🗣️ Γλώσσα','Αγγλικά ή μια νέα γλώσσα — 20 λεπτά με το πρόγραμμα «Αγγλικά σε 5 λεπτά» ή με βιβλίο.'],
+  2:['🎵 Μουσική','Βυζαντινή μουσική, κιθάρα ή τραγούδι. Μάθετε έναν καινούριο ύμνο ή τραγούδι.'],
+  3:['🏛️ Φιλοσοφία & ιστορία','Διαβάστε μια σελίδα από Επίκτητο, Σωκράτη ή την ιστορία της Κύπρου και συζητήστε την.'],
+  4:['🖐️ Μια νέα δεξιότητα','Μια νέα συνταγή από άλλη χώρα, ζωγραφική, πλέξιμο ή ξυλουργική.'],
+  5:['🧩 Γυμναστική του μυαλού','Σταυρόλεξο, σκάκι, τάβλι ή απομνημόνευση ενός μικρού ποιήματος.'],
+  6:['🎬 Ντοκιμαντέρ μαζί','Ένα ντοκιμαντέρ για τη φύση, την επιστήμη ή έναν άλλο λαό — και κουβέντα μετά.'],
+  0:['📖 Ανάγνωση','Ένα καλό βιβλίο. Διαβάστε ο ένας στον άλλον ένα αγαπημένο κομμάτι.']
+};
+var QUESTIONS = [
+  'Ποια είναι η πιο όμορφη ανάμνηση από τα πρώτα μας χρόνια μαζί;',
+  'Τι θα θέλαμε να μάθει η εγγονούλα από εμάς;',
+  'Ποιος άνθρωπος μάς επηρέασε περισσότερο στη ζωή και γιατί;',
+  'Αν ταξιδεύαμε σε μια χώρα που δεν ξέρουμε, ποια θα ήταν;',
+  'Τι μας έκανε να γελάσουμε αυτή την εβδομάδα;',
+  'Ποιο λάθος μας δίδαξε κάτι πολύτιμο;',
+  'Τι σημαίνει για τον καθένα μας «ευτυχισμένη μέρα»;',
+  'Ποιο βιβλίο ή τραγούδι μάς άλλαξε τρόπο σκέψης;',
+  'Τι θα θέλαμε να κάνουμε μαζί που δεν το κάναμε ακόμα;',
+  'Ποια παράδοση της οικογένειάς μας θέλουμε να συνεχιστεί;',
+  'Πώς μπορούμε να βοηθήσουμε κάποιον γείτονα ή φίλο αυτόν τον μήνα;',
+  'Τι μάθαμε καινούριο αυτή την εβδομάδα;',
+  'Ποιο φαγητό της μάνας μας θέλουμε να ξαναμαγειρέψουμε;',
+  'Τι θα λέγαμε στον εαυτό μας όταν ήμασταν 20 χρονών;',
+  'Για ποιο πράγμα νιώθουμε ευγνωμοσύνη που δεν το λέμε συχνά;',
+  'Τι μας δίνει νόημα σε αυτή την περίοδο της ζωής μας;',
+  'Ποιος τόπος της Κύπρου μάς γεμίζει ηρεμία και πότε να πάμε ξανά;',
+  'Ποια μικρή συνήθεια θέλουμε να αλλάξουμε από αύριο;'
+];
+var qIndex = dayOfYear % QUESTIONS.length;
+function nextQuestion(){ qIndex = (qIndex+1) % QUESTIONS.length; document.getElementById('q-today').textContent = '💬 '+QUESTIONS[qIndex]; }
+function saveGoal(n){ save('goal'+n, document.getElementById('goal'+n).value); }
+function renderMathisi(){
+  var h = '<tr><th>Ημέρα</th><th>Θέμα</th><th>Ιδέα</th></tr>';
+  weekOrder.forEach(function(d){
+    h += '<tr class="'+(d===dow?'today':'')+'"><td>'+DAYS[d]+'</td><td>'+LEARN[d][0]+'</td><td>'+LEARN[d][1]+'</td></tr>';
+  });
+  document.getElementById('learn-week').innerHTML = h;
+  document.getElementById('goal1').value = load('goal1','');
+  document.getElementById('goal2').value = load('goal2','');
+  document.getElementById('q-today').textContent = '💬 '+QUESTIONS[qIndex];
+}
+
+/* ---------- Εγγονούλα ---------- */
+var ACTS = [
+  ['🐄','Η φάρμα με τα παιχνίδια-ζωάκια','Βάζουμε τα ζωάκια στη «φάρμα» και κάνουμε τη φωνή του καθενός.'],
+  ['🐦','Ταΐζουμε τα πουλάκια','Ψίχουλα σε ένα πιατάκι στην αυλή και τα παρακολουθούμε από το παράθυρο.'],
+  ['🐌','Ψάχνουμε μικρά ζωάκια στον κήπο','Σαλιγκάρια, μυρμήγκια, πεταλούδες — τα κοιτάμε, δεν τα πειράζουμε.'],
+  ['🐸','Κάνουμε σαν τα ζώα','Πηδάμε σαν βατραχάκια, περπατάμε σαν αρκουδάκια, πετάμε σαν πουλιά. Γυμναστική και για τους τρεις!'],
+  ['🎨','Ζωγραφίζουμε με τα δάχτυλα','Δαχτυλομπογιές σε μεγάλο χαρτί. Φτιάχνουμε ήλιο, λουλούδια, ζωάκια.'],
+  ['🍌','Φρουτοσαλάτα μαζί','Εκείνη ρίχνει στο μπολ τα κομματάκια που κόβετε εσείς. Μετράμε: ένα, δύο, τρία.'],
+  ['🌱','Φυτεύουμε ένα φασόλι','Σε ποτήρι με βαμβάκι. Κάθε απόγευμα κοιτάμε πόσο μεγάλωσε.'],
+  ['💦','Ποτίζουμε τις γλάστρες','Με το δικό της μικρό ποτιστήρι.'],
+  ['🫧','Σαπουνόφουσκες','Τις κυνηγά και τις σκάει — τρέξιμο και γέλιο.'],
+  ['⚽','Κυλάμε την μπάλα','Καθιστοί στο πάτωμα, κυλάμε την μπάλα ο ένας στον άλλον.'],
+  ['💃','Χορεύουμε με μουσική','Παιδικά τραγούδια και χορός στο σαλόνι. Όταν σταματά η μουσική, «αγάλματα»!'],
+  ['🎶','Τραγουδάμε «Φεγγαράκι μου λαμπρό»','Και άλλα παραδοσιακά τραγούδια με κινήσεις των χεριών.'],
+  ['🧸','Θέατρο με κούκλες','Ένα κουκλάκι λέει μια μικρή ιστορία. Εκείνη απαντά στο κουκλάκι.'],
+  ['📚','Βιβλίο με εικόνες ζώων','«Ποιο είναι το σκυλάκι; Πώς κάνει;» Δείχνει και λέει.'],
+  ['🔴','Ταξινομούμε χρώματα','Κόκκινα, κίτρινα, μπλε τουβλάκια σε ξεχωριστά μπολ.'],
+  ['🧱','Ψηλός πύργος','Χτίζουμε πύργο με τουβλάκια και τον γκρεμίζουμε!'],
+  ['🍂','Μαζεύουμε φύλλα και πέτρες','Βόλτα στη γειτονιά. Μεγάλο–μικρό, πράσινο–κίτρινο.'],
+  ['🛁','Πλένουμε τα κουκλάκια','Σε μια λεκάνη με λίγο νερό, πετσέτα και σφουγγαράκι. Πάντα δίπλα της.'],
+  ['🙈','Κρυφτό με ένα παιχνίδι','Κρύβουμε το αγαπημένο της ζωάκι και το ψάχνει: «ζεστό–κρύο».'],
+  ['🪜','Μετράμε τα σκαλιά','Ανεβαίνουμε κρατώντας το χέρι της και μετράμε δυνατά.'],
+  ['🥖','Πλάθουμε ζύμη','Αλεύρι, νερό, λίγο λάδι. Φτιάχνει φιδάκια, μπαλίτσες, κουλουράκια.'],
+  ['🎵','Μουσικά όργανα της κουζίνας','Κατσαρόλες και ξύλινες κουτάλες. Παίζουμε δυνατά–σιγά, γρήγορα–αργά.'],
+  ['🌈','Τα χρώματα στο σπίτι','«Βρες κάτι κόκκινο!» Εκείνη τρέχει και το βρίσκει.'],
+  ['👐','Τα δαχτυλάκια','Παιχνίδια με τα δάχτυλα και τραγουδάκια («Πέντε δαχτυλάκια»).'],
+  ['🖐️','Αποτύπωμα του χεριού','Αποτυπώνουμε το χέρι της με μπογιά και γράφουμε την ημερομηνία. Ένα ενθύμιο για εσάς!'],
+  ['☁️','Ξαπλώνουμε και κοιτάμε τα σύννεφα','«Σε τι μοιάζει αυτό το σύννεφο;»'],
+  ['🐟','Βλέπουμε βίντεο με ζώα, μαζί','Λίγα λεπτά μόνο, με κουβέντα: «πού ζει το δελφίνι;»'],
+  ['🧺','Πικνίκ στο σαλόνι','Κουβέρτα στο πάτωμα, φρούτα, και καλεσμένα τα κουκλάκια.']
+];
+function randomActivity(){
+  var a = ACTS[Math.floor(Math.random()*ACTS.length)];
+  document.getElementById('activity-card').innerHTML = '<span style="font-size:70px">'+a[0]+'</span><br>'+a[1]+'<small>'+a[2]+'</small>';
+}
+function renderEggoni(){
+  document.getElementById('activity-all').innerHTML = '<ul>'+ACTS.map(function(a){
+    return '<li>'+a[0]+' <b>'+a[1]+'</b> — '+a[2]+'</li>'; }).join('')+'</ul>';
+}
+
+/* ---------- Πνεύμα ---------- */
+var breathOn=false, breathTimer=null, breathEnd=0;
+function toggleBreath(){
+  var c = document.getElementById('breath-circle'), b = document.getElementById('breath-btn');
+  if(breathOn){ breathOn=false; clearTimeout(breathTimer); c.style.transform='scale(1)'; c.textContent='Έτοιμοι'; b.textContent='▶ Ξεκινάμε'; return; }
+  breathOn=true; b.textContent='■ Σταματάμε'; breathEnd = Date.now()+180000;
+  (function cycle(){
+    if(!breathOn) return;
+    if(Date.now()>breathEnd){ toggleBreath(); c.textContent='🙏 Τέλος'; return; }
+    c.style.transitionDuration='4s'; c.style.transform='scale(2)'; c.textContent='Εισπνοή';
+    breathTimer = setTimeout(function(){
+      if(!breathOn) return;
+      c.style.transitionDuration='6s'; c.style.transform='scale(1)'; c.textContent='Εκπνοή';
+      breathTimer = setTimeout(cycle, 6000);
+    }, 4000);
+  })();
+}
+function saveGrat(){
+  var all = load('grat', {});
+  all[todayKey] = [document.getElementById('grat1').value, document.getElementById('grat2').value];
+  save('grat', all);
+}
+function renderPnevma(){
+  var all = load('grat', {});
+  var t = all[todayKey] || ['',''];
+  document.getElementById('grat1').value = t[0];
+  document.getElementById('grat2').value = t[1];
+  var keys = Object.keys(all).filter(function(k){ return k!==todayKey && (all[k][0]||all[k][1]); }).reverse().slice(0,14);
+  document.getElementById('grat-history').innerHTML = keys.length ? keys.map(function(k){
+    var p = k.split('-');
+    return '<div class="note"><b>'+p[2]+'/'+p[1]+'/'+p[0]+'</b><br>'+
+      (all[k][0]?names[0]+': '+escapeHTML(all[k][0])+'<br>':'')+(all[k][1]?names[1]+': '+escapeHTML(all[k][1]):'')+'</div>';
+  }).join('') : '<p>Εδώ θα φαίνονται τα «ευχαριστώ» των προηγούμενων ημερών.</p>';
+  document.getElementById('pn-thought').innerHTML = thoughtHTML(dayOfYear+3);
+}
+function escapeHTML(s){ return s.replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+
+/* ---------- Αρχική ---------- */
+function renderHome(){
+  var hr = now.getHours();
+  var g = hr<12 ? 'Καλημέρα' : (hr<18 ? 'Καλό απόγευμα' : 'Καλησπέρα');
+  document.getElementById('greeting').textContent = '☀️ '+g+', '+names[0]+' και '+names[1]+'!';
+  document.getElementById('home-thought').innerHTML = thoughtHTML(dayOfYear);
+  document.getElementById('home-menu').innerHTML = '<span class="pill">Μεσημέρι: '+MENU[dow][0]+'</span><span class="pill">Βράδυ: '+MENU[dow][1]+'</span>';
+  document.getElementById('home-learn').innerHTML = '<span class="pill">'+LEARN[dow][0]+'</span> '+LEARN[dow][1];
+  document.getElementById('home-question').textContent = QUESTIONS[dayOfYear % QUESTIONS.length];
+  document.getElementById('name1').value = names[0];
+  document.getElementById('name2').value = names[1];
+}
+
+renderHome(); renderChecks(); renderNameLabels();
+renderSoma(); renderKouzina(); renderKipos(); renderMathisi(); renderEggoni(); renderPnevma();
+</script>
+</body>
+</html>
